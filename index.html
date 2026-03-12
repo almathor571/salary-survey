@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+
+<meta charset="UTF-8">
+<title>استبيان عناصر الأجر</title>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+
+body{
+font-family:Tahoma;
+background:#f2f4f8;
+margin:0;
+}
+
+header{
+background:#1e3a8a;
+color:white;
+padding:20px;
+text-align:center;
+font-size:22px;
+}
+
+.container{
+max-width:900px;
+margin:auto;
+background:white;
+padding:30px;
+margin-top:30px;
+border-radius:10px;
+box-shadow:0 0 10px rgba(0,0,0,0.1);
+}
+
+h2{
+color:#1e3a8a;
+margin-top:30px;
+}
+
+.question{
+margin:20px 0;
+}
+
+label{
+display:block;
+margin:6px 0;
+cursor:pointer;
+}
+
+button{
+background:#1e3a8a;
+color:white;
+border:none;
+padding:12px 20px;
+border-radius:6px;
+cursor:pointer;
+margin-top:20px;
+}
+
+button:hover{
+background:#152b66;
+}
+
+.results{
+margin-top:40px;
+padding:20px;
+background:#f9fafc;
+border-radius:10px;
+}
+
+canvas{
+margin-top:20px;
+}
+
+.counter{
+font-size:18px;
+margin-bottom:10px;
+color:#333;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<header>
+استبيان دراسة عناصر استمارة الأجر في المؤسسات العمومية
+</header>
+
+<div class="container">
+
+<h2>المحور الأول: البيانات الشخصية</h2>
+
+<div class="question">
+<p>الجنس</p>
+<label><input type="radio" name="gender" value="ذكر"> ذكر</label>
+<label><input type="radio" name="gender" value="أنثى"> أنثى</label>
+</div>
+
+<div class="question">
+<p>الفئة العمرية</p>
+<label><input type="radio" name="age" value="أقل30"> أقل من 30</label>
+<label><input type="radio" name="age" value="30-40"> 30-40</label>
+<label><input type="radio" name="age" value="41-50"> 41-50</label>
+<label><input type="radio" name="age" value="أكثر50"> أكثر من 50</label>
+</div>
+
+<div class="question">
+<p>الأقدمية في العمل</p>
+<label><input type="radio" name="exp" value="أقل5"> أقل من 5 سنوات</label>
+<label><input type="radio" name="exp" value="5-10"> 5-10 سنوات</label>
+<label><input type="radio" name="exp" value="11-20"> 11-20 سنة</label>
+<label><input type="radio" name="exp" value="أكثر20"> أكثر من 20 سنة</label>
+</div>
+
+<h2>المحور الثاني: فهم استمارة الأجر</h2>
+
+<div class="question">
+<p>أفهم عناصر استمارة الأجر</p>
+<label><input type="radio" name="q1" value="1"> غير موافق بشدة</label>
+<label><input type="radio" name="q1" value="2"> غير موافق</label>
+<label><input type="radio" name="q1" value="3"> محايد</label>
+<label><input type="radio" name="q1" value="4"> موافق</label>
+<label><input type="radio" name="q1" value="5"> موافق بشدة</label>
+</div>
+
+<div class="question">
+<p>استمارة الأجر واضحة وسهلة الفهم</p>
+<label><input type="radio" name="q2" value="1"> غير موافق بشدة</label>
+<label><input type="radio" name="q2" value="2"> غير موافق</label>
+<label><input type="radio" name="q2" value="3"> محايد</label>
+<label><input type="radio" name="q2" value="4"> موافق</label>
+<label><input type="radio" name="q2" value="5"> موافق بشدة</label>
+</div>
+
+<div class="question">
+<p>أفهم كيفية حساب الأجر القاعدي</p>
+<label><input type="radio" name="q3" value="1"> غير موافق بشدة</label>
+<label><input type="radio" name="q3" value="2"> غير موافق</label>
+<label><input type="radio" name="q3" value="3"> محايد</label>
+<label><input type="radio" name="q3" value="4"> موافق</label>
+<label><input type="radio" name="q3" value="5"> موافق بشدة</label>
+</div>
+
+<div class="question">
+<p>أفهم التعويضات والمنح</p>
+<label><input type="radio" name="q4" value="1"> غير موافق بشدة</label>
+<label><input type="radio" name="q4" value="2"> غير موافق</label>
+<label><input type="radio" name="q4" value="3"> محايد</label>
+<label><input type="radio" name="q4" value="4"> موافق</label>
+<label><input type="radio" name="q4" value="5"> موافق بشدة</label>
+</div>
+
+<button onclick="submitSurvey()">إرسال الاستبيان</button>
+
+<div class="results">
+
+<div class="counter">
+عدد المشاركين: <span id="count">0</span>
+</div>
+
+<button onclick="printResults()">طباعة النتائج</button>
+<button onclick="clearData()">إعادة تعيين النتائج</button>
+
+<h2>تحليل النتائج</h2>
+
+<canvas id="chart"></canvas>
+
+</div>
+
+</div>
+
+<script>
+
+let results = JSON.parse(localStorage.getItem("survey")) || [];
+
+document.getElementById("count").innerText = results.length;
+
+function submitSurvey(){
+
+let answers = [];
+
+for(let i=1;i<=4;i++){
+
+let q=document.querySelector('input[name="q'+i+'"]:checked');
+
+if(!q){
+alert("يرجى الإجابة على جميع الأسئلة");
+return;
+}
+
+answers.push(Number(q.value));
+
+}
+
+results.push(answers);
+
+localStorage.setItem("survey",JSON.stringify(results));
+
+document.getElementById("count").innerText = results.length;
+
+drawChart();
+
+alert("تم تسجيل الإجابة");
+
+}
+
+function average(index){
+
+let sum=0;
+
+for(let r of results){
+sum+=r[index];
+}
+
+return (sum/results.length)||0;
+
+}
+
+function drawChart(){
+
+let data=[
+
+average(0),
+average(1),
+average(2),
+average(3)
+
+];
+
+new Chart(document.getElementById("chart"),{
+
+type:"bar",
+
+data:{
+
+labels:[
+"فهم العناصر",
+"وضوح الاستمارة",
+"حساب الأجر",
+"فهم التعويضات"
+],
+
+datasets:[{
+
+label:"متوسط التقييم",
+
+data:data,
+
+backgroundColor:"#1e3a8a"
+
+}]
+
+},
+
+options:{
+scales:{
+y:{min:0,max:5}
+}
+}
+
+});
+
+}
+
+function printResults(){
+
+window.print();
+
+}
+
+function clearData(){
+
+if(confirm("حذف جميع النتائج؟")){
+
+localStorage.removeItem("survey");
+
+location.reload();
+
+}
+
+}
+
+drawChart();
+
+</script>
+
+</body>
+</html>
